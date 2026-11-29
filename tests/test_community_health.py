@@ -1629,6 +1629,30 @@ def test_profile_refresh_offering_taglines_stay_out_of_tooling_and_lockfiles(rel
     assert tagline not in text
 
 
+@pytest.mark.parametrize("rel_path", PROFILE_TOOLING_AND_LOCKFILE_SURFACES)
+@pytest.mark.parametrize("marker", PROFILE_SDK_TABLE_MARKERS)
+def test_profile_refresh_sdk_table_markers_stay_out_of_tooling_and_lockfiles(rel_path, marker):
+    """Official SDKs table markup in package metadata or the Node harness breaks npm ci and hides profile paste."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert marker not in text
+
+
+@pytest.mark.parametrize("rel_path", PROFILE_TOOLING_AND_LOCKFILE_SURFACES)
+@pytest.mark.parametrize("registry_url", PROFILE_SDK_REGISTRY_URLS)
+def test_profile_refresh_sdk_registry_urls_stay_out_of_tooling_and_lockfiles(rel_path, registry_url):
+    """Package registry URLs must not leak into lockfiles or the issue-form Node test — high blast-radius CI regression."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert registry_url not in text
+
+
+@pytest.mark.parametrize("rel_path", PROFILE_TOOLING_AND_LOCKFILE_SURFACES)
+@pytest.mark.parametrize("product_url", PROFILE_PRODUCT_URLS)
+def test_profile_refresh_product_urls_stay_out_of_tooling_and_lockfiles(rel_path, product_url):
+    """Pricing and quickstart URLs in requirements-dev.txt or .gitignore signal accidental profile paste into the harness."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert product_url not in text
+
+
 PROFILE_VALIDATION_SUITE_SURFACES = (
     "tests/test_ci_workflow.py",
 )
@@ -1714,6 +1738,30 @@ def test_profile_refresh_offering_taglines_stay_out_of_validation_suite_modules(
     """Product offering copy in pytest modules confuses which surface owns 4618966 marketing claims."""
     text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
     assert tagline not in text
+
+
+@pytest.mark.parametrize("rel_path", PROFILE_VALIDATION_SUITE_SURFACES)
+@pytest.mark.parametrize("marker", PROFILE_SDK_TABLE_MARKERS)
+def test_profile_refresh_sdk_table_markers_stay_out_of_validation_suite_modules(rel_path, marker):
+    """SDK table markup in tests/test_ci_workflow.py corrupts the workflow gate while contributor checks stay green."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert marker not in text
+
+
+@pytest.mark.parametrize("rel_path", PROFILE_VALIDATION_SUITE_SURFACES)
+@pytest.mark.parametrize("registry_url", PROFILE_SDK_REGISTRY_URLS)
+def test_profile_refresh_sdk_registry_urls_stay_out_of_validation_suite_modules(rel_path, registry_url):
+    """Package registry URLs in the CI workflow test module invite mistaken canonical examples in the pytest gate."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert registry_url not in text
+
+
+@pytest.mark.parametrize("rel_path", PROFILE_VALIDATION_SUITE_SURFACES)
+@pytest.mark.parametrize("product_url", PROFILE_PRODUCT_URLS)
+def test_profile_refresh_product_urls_stay_out_of_validation_suite_modules(rel_path, product_url):
+    """Pricing and quickstart URLs in workflow tests mean profile Links were pasted into the validation harness."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert product_url not in text
 
 
 ISSUE_TEMPLATES_TEST_MODULE = "tests/test_issue_templates.py"
