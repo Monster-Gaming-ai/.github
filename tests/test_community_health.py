@@ -1653,6 +1653,21 @@ def test_profile_refresh_product_urls_stay_out_of_tooling_and_lockfiles(rel_path
     assert product_url not in text
 
 
+@pytest.mark.parametrize("rel_path", PROFILE_TOOLING_AND_LOCKFILE_SURFACES)
+def test_profile_refresh_loki_blog_url_stays_out_of_tooling_and_lockfiles(rel_path):
+    """Full Loki announcement URL in lockfiles or the Node harness breaks installs — slug-only marketing guards miss it."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert PROFILE_LOKI_BLOG_URL not in text
+
+
+@pytest.mark.parametrize("rel_path", PROFILE_TOOLING_AND_LOCKFILE_SURFACES)
+@pytest.mark.parametrize("claim", PROFILE_ENGINE_AWARE_CLAIMS)
+def test_profile_refresh_engine_aware_claims_stay_out_of_tooling_and_lockfiles(rel_path, claim):
+    """Engine-aware codegen bullets in package metadata or pip deps corrupt CI without tripping LICENSE guards."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert claim not in text
+
+
 PROFILE_VALIDATION_SUITE_SURFACES = (
     "tests/test_ci_workflow.py",
 )
@@ -1764,6 +1779,21 @@ def test_profile_refresh_product_urls_stay_out_of_validation_suite_modules(rel_p
     assert product_url not in text
 
 
+@pytest.mark.parametrize("rel_path", PROFILE_VALIDATION_SUITE_SURFACES)
+def test_profile_refresh_loki_blog_url_stays_out_of_validation_suite_modules(rel_path):
+    """Loki engineering post URL in tests/test_ci_workflow.py corrupts the workflow gate while triage checks stay green."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert PROFILE_LOKI_BLOG_URL not in text
+
+
+@pytest.mark.parametrize("rel_path", PROFILE_VALIDATION_SUITE_SURFACES)
+@pytest.mark.parametrize("claim", PROFILE_ENGINE_AWARE_CLAIMS)
+def test_profile_refresh_engine_aware_claims_stay_out_of_validation_suite_modules(rel_path, claim):
+    """Engine-aware offering copy in workflow tests weakens contributor guards while collection count stays pinned."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert claim not in text
+
+
 ISSUE_TEMPLATES_TEST_MODULE = "tests/test_issue_templates.py"
 
 
@@ -1791,6 +1821,12 @@ def test_profile_refresh_tagline_markdown_stays_out_of_issue_templates_test_modu
 def test_profile_refresh_newsletter_link_markdown_stays_out_of_issue_templates_test_module():
     text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
     assert PROFILE_NEWSLETTER_LINK_MARKDOWN not in text
+
+
+def test_profile_refresh_loki_blog_url_stays_out_of_issue_templates_test_module():
+    """Loki post URL in issue-template guards usually means What We Build was pasted into the CI gate module."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
+    assert PROFILE_LOKI_BLOG_URL not in text
 
 
 @pytest.mark.parametrize("tagline", PROFILE_OFFERING_TAGLINES)
