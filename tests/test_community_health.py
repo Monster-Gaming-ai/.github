@@ -1829,6 +1829,13 @@ def test_profile_refresh_loki_blog_url_stays_out_of_issue_templates_test_module(
     assert PROFILE_LOKI_BLOG_URL not in text
 
 
+@pytest.mark.parametrize("claim", PROFILE_ENGINE_AWARE_CLAIMS)
+def test_profile_refresh_engine_aware_claims_stay_out_of_issue_templates_test_module(claim):
+    """Engine-aware offering copy in issue-template guards confuses SDK-scoped validation with profile marketing."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
+    assert claim not in text
+
+
 @pytest.mark.parametrize("tagline", PROFILE_OFFERING_TAGLINES)
 def test_profile_refresh_offering_taglines_stay_out_of_issue_templates_test_module(tagline):
     text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")

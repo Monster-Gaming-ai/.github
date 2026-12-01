@@ -7,6 +7,7 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_PATH = REPO_ROOT / ".github" / "workflows" / "validate.yml"
+ISSUE_FORMS_WORKFLOW_PATH = REPO_ROOT / ".github" / "workflows" / "validate-issue-forms.yml"
 ISSUE_TEMPLATE_DIR = REPO_ROOT / ".github" / "ISSUE_TEMPLATE"
 
 TEMPLATE_FILES = {
@@ -323,6 +324,23 @@ def test_bug_report_environment_python_version_matches_ci_workflow():
     placeholder = environment["attributes"].get("placeholder", "")
 
     assert f"Python {python_version}" in placeholder
+
+
+def test_bug_report_environment_node_version_matches_issue_forms_ci_workflow():
+    """Bug triage Node hint must match the issue-form validation Node pin — Python cross-check alone misses JS reporters."""
+    workflow = yaml.safe_load(ISSUE_FORMS_WORKFLOW_PATH.read_text(encoding="utf-8"))
+    setup_node = next(
+        step
+        for step in workflow["jobs"]["test"]["steps"]
+        if step.get("uses", "").startswith("actions/setup-node")
+    )
+    node_version = setup_node["with"]["node-version"]
+
+    template = _load_template("bug_report.yml")
+    environment = next(field for field in template["body"] if field["id"] == "environment")
+    placeholder = environment["attributes"].get("placeholder", "")
+
+    assert f"Node {node_version}" in placeholder
 
 
 def test_bug_report_template_metadata():
