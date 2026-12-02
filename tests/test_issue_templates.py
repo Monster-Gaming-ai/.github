@@ -343,6 +343,34 @@ def test_bug_report_environment_node_version_matches_issue_forms_ci_workflow():
     assert f"Node {node_version}" in placeholder
 
 
+def test_bug_report_environment_placeholder_matches_both_ci_workflow_pins():
+    """Single derived placeholder must track both pytest and issue-form CI pins — substring checks can pass while the exact hint drifts."""
+    pytest_workflow = yaml.safe_load(WORKFLOW_PATH.read_text(encoding="utf-8"))
+    setup_python = next(
+        step
+        for step in pytest_workflow["jobs"]["test"]["steps"]
+        if step.get("uses", "").startswith("actions/setup-python")
+    )
+    python_version = setup_python["with"]["python-version"]
+
+    issue_forms_workflow = yaml.safe_load(ISSUE_FORMS_WORKFLOW_PATH.read_text(encoding="utf-8"))
+    setup_node = next(
+        step
+        for step in issue_forms_workflow["jobs"]["test"]["steps"]
+        if step.get("uses", "").startswith("actions/setup-node")
+    )
+    node_version = setup_node["with"]["node-version"]
+
+    template = _load_template("bug_report.yml")
+    environment = next(field for field in template["body"] if field["id"] == "environment")
+    placeholder = environment["attributes"].get("placeholder", "")
+
+    assert (
+        placeholder
+        == f"e.g., Node {node_version}, Python {python_version}, Rust 1.95"
+    )
+
+
 def test_bug_report_template_metadata():
     template = _load_template("bug_report.yml")
 

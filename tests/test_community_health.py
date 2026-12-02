@@ -1836,6 +1836,13 @@ def test_profile_refresh_engine_aware_claims_stay_out_of_issue_templates_test_mo
     assert claim not in text
 
 
+@pytest.mark.parametrize("product_url", PROFILE_PRODUCT_URLS)
+def test_profile_refresh_product_urls_stay_out_of_issue_templates_test_module(product_url):
+    """Pricing and quickstart URLs in issue-template guards usually mean profile Links were pasted into CI validation."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
+    assert product_url not in text
+
+
 @pytest.mark.parametrize("tagline", PROFILE_OFFERING_TAGLINES)
 def test_profile_refresh_offering_taglines_stay_out_of_issue_templates_test_module(tagline):
     text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
