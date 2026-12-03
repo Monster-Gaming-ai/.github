@@ -24,6 +24,7 @@ import { parse as parseYaml } from "yaml";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, "..");
 const ISSUE_TEMPLATE_DIR = join(REPO_ROOT, ".github", "ISSUE_TEMPLATE");
+const WORKFLOWS_DIR = join(REPO_ROOT, ".github", "workflows");
 
 const SUPPORTED_BODY_TYPES = new Set([
   "markdown",
@@ -101,4 +102,38 @@ test("issue form YAML files parse and match GitHub form structure", async (t) =>
       }
     });
   }
+});
+
+test("bug report environment placeholder tracks both CI workflow pins", async () => {
+  const [pytestWorkflowRaw, issueFormsWorkflowRaw, bugReportRaw] = await Promise.all([
+    readFile(join(WORKFLOWS_DIR, "validate.yml"), "utf8"),
+    readFile(join(WORKFLOWS_DIR, "validate-issue-forms.yml"), "utf8"),
+    readFile(join(ISSUE_TEMPLATE_DIR, "bug_report.yml"), "utf8"),
+  ]);
+
+  const pytestWorkflow = parseYaml(pytestWorkflowRaw);
+  const issueFormsWorkflow = parseYaml(issueFormsWorkflowRaw);
+  const bugReport = parseYaml(bugReportRaw);
+
+  const setupPython = pytestWorkflow.jobs.test.steps.find((step) =>
+    typeof step.uses === "string" && step.uses.startsWith("actions/setup-python"),
+  );
+  const setupNode = issueFormsWorkflow.jobs.test.steps.find((step) =>
+    typeof step.uses === "string" && step.uses.startsWith("actions/setup-node"),
+  );
+
+  assert.ok(setupPython, "validate.yml must pin actions/setup-python");
+  assert.ok(setupNode, "validate-issue-forms.yml must pin actions/setup-node");
+
+  const pythonVersion = setupPython.with["python-version"];
+  const nodeVersion = setupNode.with["node-version"];
+
+  const environmentField = bugReport.body.find((field) => field.id === "environment");
+  assert.ok(environmentField, "bug_report.yml must define environment field");
+  const placeholder = environmentField.attributes?.placeholder ?? "";
+
+  assert.equal(
+    placeholder,
+    `e.g., Node ${nodeVersion}, Python ${pythonVersion}, Rust 1.95`,
+  );
 });

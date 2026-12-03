@@ -1904,6 +1904,43 @@ def test_profile_refresh_sdk_registry_urls_stay_out_of_issue_templates_test_modu
     assert registry_url not in text
 
 
+COMMUNITY_HEALTH_TEST_MODULE = "tests/test_community_health.py"
+
+# Literal counts before the self-guard block (marketing tuple + product-url tuple, etc.).
+_COMMUNITY_HEALTH_PRODUCT_URL_LITERAL_COUNTS = (2, 2, 4, 4)
+_COMMUNITY_HEALTH_ENGINE_AWARE_CLAIM_LITERAL_COUNTS = (2, 1)
+
+
+@pytest.mark.parametrize(
+    ("product_url", "expected_count"),
+    tuple(zip(PROFILE_PRODUCT_URLS, _COMMUNITY_HEALTH_PRODUCT_URL_LITERAL_COUNTS)),
+)
+def test_profile_product_urls_limited_to_canonical_blocks_in_community_health_test_module(
+    product_url,
+    expected_count,
+):
+    """Product-url literals must not duplicate outside canonical constant blocks — extra copies evade outbound guards."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(product_url) == expected_count, (
+        f"unexpected duplicate product URL literal in {COMMUNITY_HEALTH_TEST_MODULE}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("claim", "expected_count"),
+    tuple(zip(PROFILE_ENGINE_AWARE_CLAIMS, _COMMUNITY_HEALTH_ENGINE_AWARE_CLAIM_LITERAL_COUNTS)),
+)
+def test_profile_engine_aware_claims_limited_to_canonical_blocks_in_community_health_test_module(
+    claim,
+    expected_count,
+):
+    """Engine-aware claim literals must not duplicate outside canonical constant blocks."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(claim) == expected_count, (
+        f"unexpected duplicate engine-aware claim literal in {COMMUNITY_HEALTH_TEST_MODULE}"
+    )
+
+
 EXPECTED_COMMUNITY_HEALTH_PATHS = (
     "LICENSE",
     "CONTRIBUTING.md",

@@ -213,7 +213,7 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1044
+EXPECTED_VALIDATION_TEST_COUNT = 1051
 
 
 def test_validation_suite_collects_expected_test_count():
@@ -610,6 +610,15 @@ def test_issue_forms_node_test_module_exists():
     text = node_test.read_text(encoding="utf-8")
     assert "SUPPORTED_BODY_TYPES" in text
     assert "parseYaml" in text
+
+
+def test_issue_forms_node_test_validates_bug_report_placeholder_against_ci_pins():
+    """Issue-form CI runs only npm test — placeholder/pin drift must fail there, not only under pytest."""
+    node_test = REPO_ROOT / "test" / "issue-templates.test.mjs"
+    text = node_test.read_text(encoding="utf-8")
+    assert "validate.yml" in text
+    assert "validate-issue-forms.yml" in text
+    assert "bug report environment placeholder tracks both CI workflow pins" in text
 
 
 CANONICAL_VALIDATE_ISSUE_FORMS_WORKFLOW = """\
