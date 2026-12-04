@@ -213,7 +213,23 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1051
+EXPECTED_VALIDATION_TEST_COUNT = 1064
+
+EXPECTED_NODE_TEST_COUNT = 4
+
+
+def test_issue_forms_node_harness_reports_expected_test_count():
+    """Issue-form CI only runs npm test — deleted Node cases can slip through while pytest stays green."""
+    result = subprocess.run(
+        ["npm", "test"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    match = re.search(r"# tests (\d+)", result.stdout)
+    assert match, f"could not parse node --test summary: {result.stdout!r}"
+    assert int(match.group(1)) == EXPECTED_NODE_TEST_COUNT
 
 
 def test_validation_suite_collects_expected_test_count():

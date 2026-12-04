@@ -1941,6 +1941,63 @@ def test_profile_engine_aware_claims_limited_to_canonical_blocks_in_community_he
     )
 
 
+CI_WORKFLOW_TEST_MODULE = "tests/test_ci_workflow.py"
+ISSUE_TEMPLATES_NODE_TEST_MODULE = "test/issue-templates.test.mjs"
+
+_CI_WORKFLOW_PRODUCT_URL_LITERAL_COUNTS = (0, 0, 0, 0)
+_CI_WORKFLOW_ENGINE_AWARE_CLAIM_LITERAL_COUNTS = (0, 0)
+_ISSUE_TEMPLATES_NODE_PRODUCT_URL_LITERAL_COUNTS = (0, 0, 0, 0)
+_ISSUE_TEMPLATES_NODE_ENGINE_AWARE_CLAIM_LITERAL_COUNTS = (0, 0)
+
+
+@pytest.mark.parametrize(
+    ("product_url", "expected_count"),
+    tuple(zip(PROFILE_PRODUCT_URLS, _CI_WORKFLOW_PRODUCT_URL_LITERAL_COUNTS)),
+)
+def test_profile_product_urls_absent_from_ci_workflow_test_module(product_url, expected_count):
+    """Pricing/quickstart URL literals in the workflow gate module weaken outbound guards without failing collection count."""
+    text = (REPO_ROOT / CI_WORKFLOW_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(product_url) == expected_count, (
+        f"unexpected product URL literal in {CI_WORKFLOW_TEST_MODULE}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("claim", "expected_count"),
+    tuple(zip(PROFILE_ENGINE_AWARE_CLAIMS, _CI_WORKFLOW_ENGINE_AWARE_CLAIM_LITERAL_COUNTS)),
+)
+def test_profile_engine_aware_claims_absent_from_ci_workflow_test_module(claim, expected_count):
+    """Engine-aware offering literals in tests/test_ci_workflow.py corrupt the pytest workflow backstop."""
+    text = (REPO_ROOT / CI_WORKFLOW_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(claim) == expected_count, (
+        f"unexpected engine-aware claim literal in {CI_WORKFLOW_TEST_MODULE}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("product_url", "expected_count"),
+    tuple(zip(PROFILE_PRODUCT_URLS, _ISSUE_TEMPLATES_NODE_PRODUCT_URL_LITERAL_COUNTS)),
+)
+def test_profile_product_urls_absent_from_issue_templates_node_test_module(product_url, expected_count):
+    """Profile Links URLs in the Node harness invite mistaken canonical examples while npm test still passes."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_NODE_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(product_url) == expected_count, (
+        f"unexpected product URL literal in {ISSUE_TEMPLATES_NODE_TEST_MODULE}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("claim", "expected_count"),
+    tuple(zip(PROFILE_ENGINE_AWARE_CLAIMS, _ISSUE_TEMPLATES_NODE_ENGINE_AWARE_CLAIM_LITERAL_COUNTS)),
+)
+def test_profile_engine_aware_claims_absent_from_issue_templates_node_test_module(claim, expected_count):
+    """Engine-aware copy in issue-templates.test.mjs corrupts the issue-form CI gate."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_NODE_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(claim) == expected_count, (
+        f"unexpected engine-aware claim literal in {ISSUE_TEMPLATES_NODE_TEST_MODULE}"
+    )
+
+
 EXPECTED_COMMUNITY_HEALTH_PATHS = (
     "LICENSE",
     "CONTRIBUTING.md",
