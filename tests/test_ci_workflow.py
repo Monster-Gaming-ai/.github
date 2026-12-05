@@ -213,7 +213,7 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1064
+EXPECTED_VALIDATION_TEST_COUNT = 1077
 
 EXPECTED_NODE_TEST_COUNT = 4
 
@@ -635,6 +635,36 @@ def test_issue_forms_node_test_validates_bug_report_placeholder_against_ci_pins(
     assert "validate.yml" in text
     assert "validate-issue-forms.yml" in text
     assert "bug report environment placeholder tracks both CI workflow pins" in text
+
+
+def test_issue_templates_py_hardcoded_environment_placeholder_matches_workflow_pins():
+    """Hardcoded backstop in test_issue_templates.py must track CI pins — derived-only updates miss the literal guard."""
+    pytest_workflow = yaml.safe_load(WORKFLOW_PATH.read_text(encoding="utf-8"))
+    setup_python = next(
+        step
+        for step in pytest_workflow["jobs"]["test"]["steps"]
+        if step.get("uses", "").startswith("actions/setup-python")
+    )
+    python_version = setup_python["with"]["python-version"]
+
+    issue_forms_workflow = yaml.safe_load(ISSUE_FORMS_WORKFLOW_PATH.read_text(encoding="utf-8"))
+    setup_node = next(
+        step
+        for step in issue_forms_workflow["jobs"]["test"]["steps"]
+        if step.get("uses", "").startswith("actions/setup-node")
+    )
+    node_version = setup_node["with"]["node-version"]
+
+    expected_placeholder = f"e.g., Node {node_version}, Python {python_version}, Rust 1.95"
+    issue_templates_test = (REPO_ROOT / "tests" / "test_issue_templates.py").read_text(
+        encoding="utf-8"
+    )
+    match = re.search(
+        r'environment\["attributes"\]\["placeholder"\] == "([^"]+)"',
+        issue_templates_test,
+    )
+    assert match, "test_issue_templates.py must hardcode bug report environment placeholder for CI pin backstop"
+    assert match.group(1) == expected_placeholder
 
 
 CANONICAL_VALIDATE_ISSUE_FORMS_WORKFLOW = """\

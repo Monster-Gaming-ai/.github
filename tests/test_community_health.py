@@ -1998,6 +1998,61 @@ def test_profile_engine_aware_claims_absent_from_issue_templates_node_test_modul
     )
 
 
+_ISSUE_TEMPLATES_PY_PRODUCT_URL_LITERAL_COUNTS = (0, 0, 0, 0)
+_ISSUE_TEMPLATES_PY_ENGINE_AWARE_CLAIM_LITERAL_COUNTS = (0, 0)
+
+CI_GATE_TEST_MODULE_PATHS = (
+    CI_WORKFLOW_TEST_MODULE,
+    ISSUE_TEMPLATES_NODE_TEST_MODULE,
+    ISSUE_TEMPLATES_TEST_MODULE,
+)
+
+
+@pytest.mark.parametrize(
+    ("product_url", "expected_count"),
+    tuple(zip(PROFILE_PRODUCT_URLS, _ISSUE_TEMPLATES_PY_PRODUCT_URL_LITERAL_COUNTS)),
+)
+def test_profile_product_urls_absent_from_issue_templates_py_test_module(product_url, expected_count):
+    """Pricing/quickstart literals in tests/test_issue_templates.py weaken outbound guards without failing npm test."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(product_url) == expected_count, (
+        f"unexpected product URL literal in {ISSUE_TEMPLATES_TEST_MODULE}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("claim", "expected_count"),
+    tuple(zip(PROFILE_ENGINE_AWARE_CLAIMS, _ISSUE_TEMPLATES_PY_ENGINE_AWARE_CLAIM_LITERAL_COUNTS)),
+)
+def test_profile_engine_aware_claims_absent_from_issue_templates_py_test_module(claim, expected_count):
+    """Engine-aware offering literals in tests/test_issue_templates.py corrupt the pytest issue-form gate."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(claim) == expected_count, (
+        f"unexpected engine-aware claim literal in {ISSUE_TEMPLATES_TEST_MODULE}"
+    )
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_loki_blog_url_absent_from_ci_gate_test_modules(module_path):
+    """Full Loki post URL in any CI gate module invites profile paste while collection/npm counts stay pinned."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_LOKI_BLOG_URL) == 0, (
+        f"unexpected Loki blog URL literal in {module_path}"
+    )
+
+
+PROFILE_NEWSLETTER_CANONICAL_URL = "https://blog.monstergaming.ai/newsletter/"
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_newsletter_url_absent_from_ci_gate_test_modules(module_path):
+    """Newsletter href in CI gate modules signals accidental Links paste — substring guards miss full URLs."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_NEWSLETTER_CANONICAL_URL) == 0, (
+        f"unexpected newsletter URL literal in {module_path}"
+    )
+
+
 EXPECTED_COMMUNITY_HEALTH_PATHS = (
     "LICENSE",
     "CONTRIBUTING.md",
