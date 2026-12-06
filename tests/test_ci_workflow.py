@@ -213,7 +213,7 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1077
+EXPECTED_VALIDATION_TEST_COUNT = 1087
 
 EXPECTED_NODE_TEST_COUNT = 4
 

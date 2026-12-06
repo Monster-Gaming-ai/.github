@@ -1941,6 +1941,47 @@ def test_profile_engine_aware_claims_limited_to_canonical_blocks_in_community_he
     )
 
 
+_COMMUNITY_HEALTH_LOKI_BLOG_URL_LITERAL_COUNT = 1
+_COMMUNITY_HEALTH_NEWSLETTER_CANONICAL_URL_LITERAL_COUNT = 2
+_COMMUNITY_HEALTH_NEWSLETTER_LINK_MARKDOWN_LITERAL_COUNT = 2
+_COMMUNITY_HEALTH_NEWSLETTER_PATH_FRAGMENT_LITERAL_COUNT = 5
+
+
+def test_profile_loki_blog_url_limited_to_canonical_block_in_community_health_test_module():
+    """Loki announcement URL must appear only in PROFILE_LOKI_BLOG_URL — extra copies weaken outbound guards."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(PROFILE_LOKI_BLOG_URL) == _COMMUNITY_HEALTH_LOKI_BLOG_URL_LITERAL_COUNT, (
+        f"unexpected duplicate Loki blog URL literal in {COMMUNITY_HEALTH_TEST_MODULE}"
+    )
+
+
+def test_profile_newsletter_canonical_url_limited_to_canonical_blocks_in_community_health_test_module():
+    """Full newsletter href must not duplicate outside the marketing tuple and PROFILE_NEWSLETTER_CANONICAL_URL."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_NEWSLETTER_CANONICAL_URL)
+        == _COMMUNITY_HEALTH_NEWSLETTER_CANONICAL_URL_LITERAL_COUNT
+    ), f"unexpected duplicate newsletter URL literal in {COMMUNITY_HEALTH_TEST_MODULE}"
+
+
+def test_profile_newsletter_link_markdown_limited_to_canonical_blocks_in_community_health_test_module():
+    """Bracketed newsletter label must not duplicate outside PROFILE_NEWSLETTER_LINK_MARKDOWN and the claims tuple."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_NEWSLETTER_LINK_MARKDOWN)
+        == _COMMUNITY_HEALTH_NEWSLETTER_LINK_MARKDOWN_LITERAL_COUNT
+    ), f"unexpected duplicate newsletter link markdown in {COMMUNITY_HEALTH_TEST_MODULE}"
+
+
+def test_profile_newsletter_path_fragment_limited_to_canonical_blocks_in_community_health_test_module():
+    """Path-style newsletter slug must stay pinned — fragment guards miss https-only copies."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_NEWSLETTER_PATH_FRAGMENT)
+        == _COMMUNITY_HEALTH_NEWSLETTER_PATH_FRAGMENT_LITERAL_COUNT
+    ), f"unexpected duplicate newsletter path fragment in {COMMUNITY_HEALTH_TEST_MODULE}"
+
+
 CI_WORKFLOW_TEST_MODULE = "tests/test_ci_workflow.py"
 ISSUE_TEMPLATES_NODE_TEST_MODULE = "test/issue-templates.test.mjs"
 
@@ -2042,6 +2083,7 @@ def test_profile_loki_blog_url_absent_from_ci_gate_test_modules(module_path):
 
 
 PROFILE_NEWSLETTER_CANONICAL_URL = "https://blog.monstergaming.ai/newsletter/"
+PROFILE_NEWSLETTER_PATH_FRAGMENT = "blog.monstergaming.ai/newsletter/"
 
 
 @pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
@@ -2050,6 +2092,24 @@ def test_profile_newsletter_url_absent_from_ci_gate_test_modules(module_path):
     text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
     assert text.count(PROFILE_NEWSLETTER_CANONICAL_URL) == 0, (
         f"unexpected newsletter URL literal in {module_path}"
+    )
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_newsletter_path_fragment_absent_from_ci_gate_test_modules(module_path):
+    """Path-only newsletter slug in CI gate modules evades full-URL zero-count guards."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_NEWSLETTER_PATH_FRAGMENT) == 0, (
+        f"unexpected newsletter path fragment in {module_path}"
+    )
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_newsletter_link_markdown_absent_from_ci_gate_test_modules(module_path):
+    """Bracketed newsletter label in CI gate modules signals Links paste without a full https href."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_NEWSLETTER_LINK_MARKDOWN) == 0, (
+        f"unexpected newsletter link markdown in {module_path}"
     )
 
 
