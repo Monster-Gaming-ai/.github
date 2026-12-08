@@ -1829,6 +1829,18 @@ def test_profile_refresh_loki_blog_url_stays_out_of_issue_templates_test_module(
     assert PROFILE_LOKI_BLOG_URL not in text
 
 
+def test_profile_refresh_newsletter_canonical_url_stays_out_of_issue_templates_test_module():
+    """Full newsletter href in issue-template guards evades path-only substring checks."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
+    assert PROFILE_NEWSLETTER_CANONICAL_URL not in text
+
+
+def test_profile_refresh_newsletter_path_fragment_stays_out_of_issue_templates_test_module():
+    """Path-style newsletter slug in issue-template guards evades bracket-label checks."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
+    assert PROFILE_NEWSLETTER_PATH_FRAGMENT not in text
+
+
 @pytest.mark.parametrize("claim", PROFILE_ENGINE_AWARE_CLAIMS)
 def test_profile_refresh_engine_aware_claims_stay_out_of_issue_templates_test_module(claim):
     """Engine-aware offering copy in issue-template guards confuses SDK-scoped validation with profile marketing."""
@@ -1980,6 +1992,84 @@ def test_profile_newsletter_path_fragment_limited_to_canonical_blocks_in_communi
         text.count(PROFILE_NEWSLETTER_PATH_FRAGMENT)
         == _COMMUNITY_HEALTH_NEWSLETTER_PATH_FRAGMENT_LITERAL_COUNT
     ), f"unexpected duplicate newsletter path fragment in {COMMUNITY_HEALTH_TEST_MODULE}"
+
+
+PROFILE_README_TEST_MODULE = "tests/test_profile_readme.py"
+_PROFILE_README_LOKI_BLOG_URL_LITERAL_COUNT = 1
+_PROFILE_README_NEWSLETTER_CANONICAL_URL_LITERAL_COUNT = 2
+_PROFILE_README_NEWSLETTER_PATH_FRAGMENT_LITERAL_COUNT = 3
+_PROFILE_README_NEWSLETTER_LINK_MARKDOWN_LITERAL_COUNT = 3
+
+
+def test_profile_loki_blog_url_limited_to_canonical_blocks_in_profile_readme_test_module():
+    """Hardcoded Loki post copies outside LOKI_CODE_BLOG_URL weaken profile outbound guards."""
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(PROFILE_LOKI_BLOG_URL) == _PROFILE_README_LOKI_BLOG_URL_LITERAL_COUNT, (
+        f"unexpected duplicate Loki blog URL literal in {PROFILE_README_TEST_MODULE}"
+    )
+
+
+def test_profile_newsletter_canonical_url_limited_to_canonical_blocks_in_profile_readme_test_module():
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_NEWSLETTER_CANONICAL_URL)
+        == _PROFILE_README_NEWSLETTER_CANONICAL_URL_LITERAL_COUNT
+    ), f"unexpected duplicate newsletter URL literal in {PROFILE_README_TEST_MODULE}"
+
+
+def test_profile_newsletter_path_fragment_limited_to_canonical_blocks_in_profile_readme_test_module():
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_NEWSLETTER_PATH_FRAGMENT)
+        == _PROFILE_README_NEWSLETTER_PATH_FRAGMENT_LITERAL_COUNT
+    ), f"unexpected duplicate newsletter path fragment in {PROFILE_README_TEST_MODULE}"
+
+
+def test_profile_newsletter_link_markdown_limited_to_canonical_blocks_in_profile_readme_test_module():
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_NEWSLETTER_LINK_MARKDOWN)
+        == _PROFILE_README_NEWSLETTER_LINK_MARKDOWN_LITERAL_COUNT
+    ), f"unexpected duplicate newsletter link markdown in {PROFILE_README_TEST_MODULE}"
+
+
+PROFILE_REGRESSION_TEST_MODULE = "tests/test_profile_regression.py"
+_PROFILE_REGRESSION_LOKI_BLOG_URL_LITERAL_COUNT = 3
+_PROFILE_REGRESSION_NEWSLETTER_CANONICAL_URL_LITERAL_COUNT = 3
+_PROFILE_REGRESSION_NEWSLETTER_PATH_FRAGMENT_LITERAL_COUNT = 3
+_PROFILE_REGRESSION_NEWSLETTER_LINK_MARKDOWN_LITERAL_COUNT = 2
+
+
+def test_profile_loki_blog_url_limited_to_canonical_blocks_in_profile_regression_test_module():
+    """Canonical offering/link lines embed the Loki URL — extra copies usually mean README paste."""
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(PROFILE_LOKI_BLOG_URL) == _PROFILE_REGRESSION_LOKI_BLOG_URL_LITERAL_COUNT, (
+        f"unexpected duplicate Loki blog URL literal in {PROFILE_REGRESSION_TEST_MODULE}"
+    )
+
+
+def test_profile_newsletter_canonical_url_limited_to_canonical_blocks_in_profile_regression_test_module():
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_NEWSLETTER_CANONICAL_URL)
+        == _PROFILE_REGRESSION_NEWSLETTER_CANONICAL_URL_LITERAL_COUNT
+    ), f"unexpected duplicate newsletter URL literal in {PROFILE_REGRESSION_TEST_MODULE}"
+
+
+def test_profile_newsletter_path_fragment_limited_to_canonical_blocks_in_profile_regression_test_module():
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_NEWSLETTER_PATH_FRAGMENT)
+        == _PROFILE_REGRESSION_NEWSLETTER_PATH_FRAGMENT_LITERAL_COUNT
+    ), f"unexpected duplicate newsletter path fragment in {PROFILE_REGRESSION_TEST_MODULE}"
+
+
+def test_profile_newsletter_link_markdown_limited_to_canonical_blocks_in_profile_regression_test_module():
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_NEWSLETTER_LINK_MARKDOWN)
+        == _PROFILE_REGRESSION_NEWSLETTER_LINK_MARKDOWN_LITERAL_COUNT
+    ), f"unexpected duplicate newsletter link markdown in {PROFILE_REGRESSION_TEST_MODULE}"
 
 
 CI_WORKFLOW_TEST_MODULE = "tests/test_ci_workflow.py"

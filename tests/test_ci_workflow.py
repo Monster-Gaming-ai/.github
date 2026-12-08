@@ -213,13 +213,20 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1087
+EXPECTED_VALIDATION_TEST_COUNT = 1097
 
 EXPECTED_NODE_TEST_COUNT = 4
 
 
 def test_issue_forms_node_harness_reports_expected_test_count():
     """Issue-form CI only runs npm test — deleted Node cases can slip through while pytest stays green."""
+    subprocess.run(
+        ["npm", "ci"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
     result = subprocess.run(
         ["npm", "test"],
         cwd=REPO_ROOT,
