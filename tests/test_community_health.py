@@ -2072,6 +2072,90 @@ def test_profile_newsletter_link_markdown_limited_to_canonical_blocks_in_profile
     ), f"unexpected duplicate newsletter link markdown in {PROFILE_REGRESSION_TEST_MODULE}"
 
 
+_PROFILE_README_PRODUCT_URL_LITERAL_COUNTS = (4, 9, 5, 11)
+_PROFILE_README_ENGINE_AWARE_CLAIM_LITERAL_COUNTS = (3, 0)
+_PROFILE_README_SPECIALIST_AGENTS_LITERAL_COUNT = 6
+
+_PROFILE_REGRESSION_PRODUCT_URL_LITERAL_COUNTS = (2, 5, 4, 7)
+_PROFILE_REGRESSION_ENGINE_AWARE_CLAIM_LITERAL_COUNTS = (2, 3)
+_PROFILE_REGRESSION_SPECIALIST_AGENTS_LITERAL_COUNT = 10
+
+
+@pytest.mark.parametrize(
+    ("product_url", "expected_count"),
+    tuple(zip(PROFILE_PRODUCT_URLS, _PROFILE_README_PRODUCT_URL_LITERAL_COUNTS)),
+)
+def test_profile_product_urls_limited_to_canonical_blocks_in_profile_readme_test_module(
+    product_url,
+    expected_count,
+):
+    """Pricing/quickstart literals outside canonical constants usually mean profile paste into guards."""
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(product_url) == expected_count, (
+        f"unexpected duplicate product URL literal in {PROFILE_README_TEST_MODULE}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("claim", "expected_count"),
+    tuple(zip(PROFILE_ENGINE_AWARE_CLAIMS, _PROFILE_README_ENGINE_AWARE_CLAIM_LITERAL_COUNTS)),
+)
+def test_profile_engine_aware_claims_limited_to_canonical_blocks_in_profile_readme_test_module(
+    claim,
+    expected_count,
+):
+    """Engine-aware fragments must not duplicate outside assertion constants in test_profile_readme.py."""
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(claim) == expected_count, (
+        f"unexpected duplicate engine-aware claim literal in {PROFILE_README_TEST_MODULE}"
+    )
+
+
+def test_profile_specialist_agents_phrase_limited_to_canonical_blocks_in_profile_readme_test_module():
+    """145+ routing copy must stay pinned — extra literals weaken section isolation guards."""
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count("145+ specialist agents") == _PROFILE_README_SPECIALIST_AGENTS_LITERAL_COUNT, (
+        f"unexpected duplicate 145+ specialist agents literal in {PROFILE_README_TEST_MODULE}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("product_url", "expected_count"),
+    tuple(zip(PROFILE_PRODUCT_URLS, _PROFILE_REGRESSION_PRODUCT_URL_LITERAL_COUNTS)),
+)
+def test_profile_product_urls_limited_to_canonical_blocks_in_profile_regression_test_module(
+    product_url,
+    expected_count,
+):
+    """Canonical link/offering lines embed pricing/quickstart URLs — extras usually mean README paste."""
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(product_url) == expected_count, (
+        f"unexpected duplicate product URL literal in {PROFILE_REGRESSION_TEST_MODULE}"
+    )
+
+
+@pytest.mark.parametrize(
+    ("claim", "expected_count"),
+    tuple(zip(PROFILE_ENGINE_AWARE_CLAIMS, _PROFILE_REGRESSION_ENGINE_AWARE_CLAIM_LITERAL_COUNTS)),
+)
+def test_profile_engine_aware_claims_limited_to_canonical_blocks_in_profile_regression_test_module(
+    claim,
+    expected_count,
+):
+    """Engine-aware offering literals must not duplicate outside CANONICAL_* constants."""
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(claim) == expected_count, (
+        f"unexpected duplicate engine-aware claim literal in {PROFILE_REGRESSION_TEST_MODULE}"
+    )
+
+
+def test_profile_specialist_agents_phrase_limited_to_canonical_blocks_in_profile_regression_test_module():
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count("145+ specialist agents") == _PROFILE_REGRESSION_SPECIALIST_AGENTS_LITERAL_COUNT
+    ), f"unexpected duplicate 145+ specialist agents literal in {PROFILE_REGRESSION_TEST_MODULE}"
+
+
 CI_WORKFLOW_TEST_MODULE = "tests/test_ci_workflow.py"
 ISSUE_TEMPLATES_NODE_TEST_MODULE = "test/issue-templates.test.mjs"
 
