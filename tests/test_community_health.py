@@ -1509,6 +1509,8 @@ def test_profile_refresh_section_headers_stay_out_of_community_surfaces(
 
 
 PROFILE_LUXEDEUM_FOOTER = "A [Luxedeum](https://luxedeum.com) company."
+PROFILE_SPECIALIST_AGENTS_PHRASE = "145+ specialist agents"
+PROFILE_MONSTER_GPT_LINK_MARKDOWN = "[Monster-GPT]"
 
 
 @pytest.mark.parametrize("rel_path", NON_PROFILE_COMMUNITY_SURFACES)
@@ -1994,6 +1996,27 @@ def test_profile_newsletter_path_fragment_limited_to_canonical_blocks_in_communi
     ), f"unexpected duplicate newsletter path fragment in {COMMUNITY_HEALTH_TEST_MODULE}"
 
 
+_COMMUNITY_HEALTH_SPECIALIST_AGENTS_LITERAL_COUNT = 9
+_COMMUNITY_HEALTH_LUXEDEUM_FOOTER_LITERAL_COUNT = 3
+
+
+def test_profile_specialist_agents_phrase_limited_to_canonical_blocks_in_community_health_test_module():
+    """Routing-agent count copy must stay pinned in outbound guards — extras weaken template isolation."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_SPECIALIST_AGENTS_PHRASE)
+        == _COMMUNITY_HEALTH_SPECIALIST_AGENTS_LITERAL_COUNT
+    ), f"unexpected duplicate specialist-agents phrase in {COMMUNITY_HEALTH_TEST_MODULE}"
+
+
+def test_profile_luxedeum_footer_limited_to_canonical_blocks_in_community_health_test_module():
+    """Luxedeum footer markdown must not duplicate outside the marketing tuple and PROFILE_LUXEDEUM_FOOTER."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(PROFILE_LUXEDEUM_FOOTER) == _COMMUNITY_HEALTH_LUXEDEUM_FOOTER_LITERAL_COUNT, (
+        f"unexpected duplicate Luxedeum footer literal in {COMMUNITY_HEALTH_TEST_MODULE}"
+    )
+
+
 PROFILE_README_TEST_MODULE = "tests/test_profile_readme.py"
 _PROFILE_README_LOKI_BLOG_URL_LITERAL_COUNT = 1
 _PROFILE_README_NEWSLETTER_CANONICAL_URL_LITERAL_COUNT = 2
@@ -2156,6 +2179,44 @@ def test_profile_specialist_agents_phrase_limited_to_canonical_blocks_in_profile
     ), f"unexpected duplicate 145+ specialist agents literal in {PROFILE_REGRESSION_TEST_MODULE}"
 
 
+_PROFILE_README_LUXEDEUM_FOOTER_LITERAL_COUNT = 4
+_PROFILE_REGRESSION_LUXEDEUM_FOOTER_LITERAL_COUNT = 1
+_PROFILE_README_MONSTER_GPT_LINK_MARKDOWN_LITERAL_COUNT = 10
+_PROFILE_REGRESSION_MONSTER_GPT_LINK_MARKDOWN_LITERAL_COUNT = 8
+
+
+def test_profile_luxedeum_footer_limited_to_canonical_blocks_in_profile_readme_test_module():
+    """Luxedeum attribution belongs in footer assertions only — extra copies usually mean README paste."""
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert text.count(PROFILE_LUXEDEUM_FOOTER) == _PROFILE_README_LUXEDEUM_FOOTER_LITERAL_COUNT, (
+        f"unexpected duplicate Luxedeum footer literal in {PROFILE_README_TEST_MODULE}"
+    )
+
+
+def test_profile_luxedeum_footer_limited_to_canonical_blocks_in_profile_regression_test_module():
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_LUXEDEUM_FOOTER) == _PROFILE_REGRESSION_LUXEDEUM_FOOTER_LITERAL_COUNT
+    ), f"unexpected duplicate Luxedeum footer literal in {PROFILE_REGRESSION_TEST_MODULE}"
+
+
+def test_profile_monster_gpt_link_markdown_limited_to_canonical_blocks_in_profile_readme_test_module():
+    """Monster-GPT offering anchors must stay pinned — bracketed label paste weakens section guards."""
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_MONSTER_GPT_LINK_MARKDOWN)
+        == _PROFILE_README_MONSTER_GPT_LINK_MARKDOWN_LITERAL_COUNT
+    ), f"unexpected duplicate Monster-GPT link markdown in {PROFILE_README_TEST_MODULE}"
+
+
+def test_profile_monster_gpt_link_markdown_limited_to_canonical_blocks_in_profile_regression_test_module():
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_MONSTER_GPT_LINK_MARKDOWN)
+        == _PROFILE_REGRESSION_MONSTER_GPT_LINK_MARKDOWN_LITERAL_COUNT
+    ), f"unexpected duplicate Monster-GPT link markdown in {PROFILE_REGRESSION_TEST_MODULE}"
+
+
 CI_WORKFLOW_TEST_MODULE = "tests/test_ci_workflow.py"
 ISSUE_TEMPLATES_NODE_TEST_MODULE = "test/issue-templates.test.mjs"
 
@@ -2284,6 +2345,33 @@ def test_profile_newsletter_link_markdown_absent_from_ci_gate_test_modules(modul
     text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
     assert text.count(PROFILE_NEWSLETTER_LINK_MARKDOWN) == 0, (
         f"unexpected newsletter link markdown in {module_path}"
+    )
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_specialist_agents_phrase_absent_from_ci_gate_test_modules(module_path):
+    """145+ routing copy in CI gate modules signals intro paste while collection counts stay pinned."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_SPECIALIST_AGENTS_PHRASE) == 0, (
+        f"unexpected specialist-agents phrase in {module_path}"
+    )
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_luxedeum_footer_absent_from_ci_gate_test_modules(module_path):
+    """Luxedeum footer markdown in CI gate modules invites profile paste into workflow or npm harness guards."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_LUXEDEUM_FOOTER) == 0, (
+        f"unexpected Luxedeum footer literal in {module_path}"
+    )
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_monster_gpt_link_markdown_absent_from_ci_gate_test_modules(module_path):
+    """Bracketed Monster-GPT label in CI gate modules corrupts issue-form validation without failing npm test."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_MONSTER_GPT_LINK_MARKDOWN) == 0, (
+        f"unexpected Monster-GPT link markdown in {module_path}"
     )
 
 
