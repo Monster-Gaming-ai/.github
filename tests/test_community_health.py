@@ -1369,6 +1369,8 @@ def test_profile_refresh_sdk_registry_urls_stay_out_of_license_and_ci_workflows(
 PROFILE_LOKI_BLOG_URL = (
     "https://blog.monstergaming.ai/we-built-our-own-ai-coding-cli-in-c-because-ours-got-revoked/"
 )
+PROFILE_LOKI_BLOG_URL_SLUG = "because-ours-got-revoked"
+PROFILE_LOKI_OPEN_SOURCE_CLI_CLAIM = "our open-source AI coding CLI"
 
 PROFILE_LOKI_BLOG_EXCLUDED_PATHS = ISSUE_FORM_PATHS + PROFILE_SDK_INSTALL_CONTRIBUTOR_PATHS + (
     "LICENSE",
@@ -1825,6 +1827,12 @@ def test_profile_refresh_newsletter_link_markdown_stays_out_of_issue_templates_t
     assert PROFILE_NEWSLETTER_LINK_MARKDOWN not in text
 
 
+def test_profile_refresh_monster_gpt_link_markdown_stays_out_of_issue_templates_test_module():
+    """Bracketed Monster-GPT label is profile offerings markup — marketing tuple checks miss bracket form."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
+    assert PROFILE_MONSTER_GPT_LINK_MARKDOWN not in text
+
+
 def test_profile_refresh_loki_blog_url_stays_out_of_issue_templates_test_module():
     """Loki post URL in issue-template guards usually means What We Build was pasted into the CI gate module."""
     text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
@@ -1998,6 +2006,7 @@ def test_profile_newsletter_path_fragment_limited_to_canonical_blocks_in_communi
 
 _COMMUNITY_HEALTH_SPECIALIST_AGENTS_LITERAL_COUNT = 9
 _COMMUNITY_HEALTH_LUXEDEUM_FOOTER_LITERAL_COUNT = 3
+_COMMUNITY_HEALTH_MONSTER_GPT_LINK_MARKDOWN_LITERAL_COUNT = 1
 
 
 def test_profile_specialist_agents_phrase_limited_to_canonical_blocks_in_community_health_test_module():
@@ -2015,6 +2024,15 @@ def test_profile_luxedeum_footer_limited_to_canonical_blocks_in_community_health
     assert text.count(PROFILE_LUXEDEUM_FOOTER) == _COMMUNITY_HEALTH_LUXEDEUM_FOOTER_LITERAL_COUNT, (
         f"unexpected duplicate Luxedeum footer literal in {COMMUNITY_HEALTH_TEST_MODULE}"
     )
+
+
+def test_profile_monster_gpt_link_markdown_limited_to_canonical_blocks_in_community_health_test_module():
+    """Bracketed Monster-GPT label must stay pinned on PROFILE_MONSTER_GPT_LINK_MARKDOWN — extras weaken CI gate guards."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_MONSTER_GPT_LINK_MARKDOWN)
+        == _COMMUNITY_HEALTH_MONSTER_GPT_LINK_MARKDOWN_LITERAL_COUNT
+    ), f"unexpected duplicate Monster-GPT link markdown in {COMMUNITY_HEALTH_TEST_MODULE}"
 
 
 PROFILE_README_TEST_MODULE = "tests/test_profile_readme.py"
@@ -2372,6 +2390,24 @@ def test_profile_monster_gpt_link_markdown_absent_from_ci_gate_test_modules(modu
     text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
     assert text.count(PROFILE_MONSTER_GPT_LINK_MARKDOWN) == 0, (
         f"unexpected Monster-GPT link markdown in {module_path}"
+    )
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_loki_blog_url_slug_absent_from_ci_gate_test_modules(module_path):
+    """Loki post slug in CI gate modules evades full-URL zero-count guards while collection counts stay pinned."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_LOKI_BLOG_URL_SLUG) == 0, (
+        f"unexpected Loki blog URL slug in {module_path}"
+    )
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_loki_open_source_cli_claim_absent_from_ci_gate_test_modules(module_path):
+    """Loki CLI tagline in CI gate modules signals offerings paste without the canonical blog href."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_LOKI_OPEN_SOURCE_CLI_CLAIM) == 0, (
+        f"unexpected Loki open-source CLI claim in {module_path}"
     )
 
 
