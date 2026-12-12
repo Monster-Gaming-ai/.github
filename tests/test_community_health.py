@@ -1839,6 +1839,18 @@ def test_profile_refresh_loki_blog_url_stays_out_of_issue_templates_test_module(
     assert PROFILE_LOKI_BLOG_URL not in text
 
 
+def test_profile_refresh_loki_blog_url_slug_stays_out_of_issue_templates_test_module():
+    """Loki slug in issue-template guards evades full-URL checks while the marketing tuple still covers other copy."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
+    assert PROFILE_LOKI_BLOG_URL_SLUG not in text
+
+
+def test_profile_refresh_loki_open_source_cli_claim_stays_out_of_issue_templates_test_module():
+    """Loki CLI tagline in issue-template guards signals offerings paste without the canonical blog href."""
+    text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
+    assert PROFILE_LOKI_OPEN_SOURCE_CLI_CLAIM not in text
+
+
 def test_profile_refresh_newsletter_canonical_url_stays_out_of_issue_templates_test_module():
     """Full newsletter href in issue-template guards evades path-only substring checks."""
     text = (REPO_ROOT / ISSUE_TEMPLATES_TEST_MODULE).read_text(encoding="utf-8")
@@ -1977,6 +1989,27 @@ def test_profile_loki_blog_url_limited_to_canonical_block_in_community_health_te
     )
 
 
+_COMMUNITY_HEALTH_LOKI_BLOG_URL_SLUG_LITERAL_COUNT = 3
+_COMMUNITY_HEALTH_LOKI_OPEN_SOURCE_CLI_CLAIM_LITERAL_COUNT = 2
+
+
+def test_profile_loki_blog_url_slug_limited_to_canonical_blocks_in_community_health_test_module():
+    """Loki slug must stay pinned — path-only copies weaken CI gate modules while full-URL counts stay fixed."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_LOKI_BLOG_URL_SLUG) == _COMMUNITY_HEALTH_LOKI_BLOG_URL_SLUG_LITERAL_COUNT
+    ), f"unexpected duplicate Loki blog URL slug in {COMMUNITY_HEALTH_TEST_MODULE}"
+
+
+def test_profile_loki_open_source_cli_claim_limited_to_canonical_blocks_in_community_health_test_module():
+    """Loki CLI tagline must stay pinned — extras in outbound guards mask partial What We Build paste."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_LOKI_OPEN_SOURCE_CLI_CLAIM)
+        == _COMMUNITY_HEALTH_LOKI_OPEN_SOURCE_CLI_CLAIM_LITERAL_COUNT
+    ), f"unexpected duplicate Loki open-source CLI claim in {COMMUNITY_HEALTH_TEST_MODULE}"
+
+
 def test_profile_newsletter_canonical_url_limited_to_canonical_blocks_in_community_health_test_module():
     """Full newsletter href must not duplicate outside the marketing tuple and PROFILE_NEWSLETTER_CANONICAL_URL."""
     text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
@@ -2050,6 +2083,25 @@ def test_profile_loki_blog_url_limited_to_canonical_blocks_in_profile_readme_tes
     )
 
 
+_PROFILE_README_LOKI_BLOG_URL_SLUG_LITERAL_COUNT = 3
+_PROFILE_README_LOKI_OPEN_SOURCE_CLI_CLAIM_LITERAL_COUNT = 1
+
+
+def test_profile_loki_blog_url_slug_limited_to_canonical_blocks_in_profile_readme_test_module():
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_LOKI_BLOG_URL_SLUG) == _PROFILE_README_LOKI_BLOG_URL_SLUG_LITERAL_COUNT
+    ), f"unexpected duplicate Loki blog URL slug in {PROFILE_README_TEST_MODULE}"
+
+
+def test_profile_loki_open_source_cli_claim_limited_to_canonical_blocks_in_profile_readme_test_module():
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_LOKI_OPEN_SOURCE_CLI_CLAIM)
+        == _PROFILE_README_LOKI_OPEN_SOURCE_CLI_CLAIM_LITERAL_COUNT
+    ), f"unexpected duplicate Loki open-source CLI claim in {PROFILE_README_TEST_MODULE}"
+
+
 def test_profile_newsletter_canonical_url_limited_to_canonical_blocks_in_profile_readme_test_module():
     text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
     assert (
@@ -2087,6 +2139,26 @@ def test_profile_loki_blog_url_limited_to_canonical_blocks_in_profile_regression
     assert text.count(PROFILE_LOKI_BLOG_URL) == _PROFILE_REGRESSION_LOKI_BLOG_URL_LITERAL_COUNT, (
         f"unexpected duplicate Loki blog URL literal in {PROFILE_REGRESSION_TEST_MODULE}"
     )
+
+
+_PROFILE_REGRESSION_LOKI_BLOG_URL_SLUG_LITERAL_COUNT = 8
+_PROFILE_REGRESSION_LOKI_OPEN_SOURCE_CLI_CLAIM_LITERAL_COUNT = 3
+
+
+def test_profile_loki_blog_url_slug_limited_to_canonical_blocks_in_profile_regression_test_module():
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_LOKI_BLOG_URL_SLUG)
+        == _PROFILE_REGRESSION_LOKI_BLOG_URL_SLUG_LITERAL_COUNT
+    ), f"unexpected duplicate Loki blog URL slug in {PROFILE_REGRESSION_TEST_MODULE}"
+
+
+def test_profile_loki_open_source_cli_claim_limited_to_canonical_blocks_in_profile_regression_test_module():
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_LOKI_OPEN_SOURCE_CLI_CLAIM)
+        == _PROFILE_REGRESSION_LOKI_OPEN_SOURCE_CLI_CLAIM_LITERAL_COUNT
+    ), f"unexpected duplicate Loki open-source CLI claim in {PROFILE_REGRESSION_TEST_MODULE}"
 
 
 def test_profile_newsletter_canonical_url_limited_to_canonical_blocks_in_profile_regression_test_module():
