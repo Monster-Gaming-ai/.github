@@ -1167,6 +1167,7 @@ PROFILE_REFRESH_MARKETING_CLAIMS = (
     "[Loki Code]",
     "our open-source AI coding CLI",
     "built in C11",
+    "built in C11, 195 tests, 8.1 MB",
     "because-ours-got-revoked",
     "auto-routes to specialist agents",
     "195 tests",
@@ -1371,6 +1372,9 @@ PROFILE_LOKI_BLOG_URL = (
 )
 PROFILE_LOKI_BLOG_URL_SLUG = "because-ours-got-revoked"
 PROFILE_LOKI_OPEN_SOURCE_CLI_CLAIM = "our open-source AI coding CLI"
+PROFILE_LOKI_SPECS_COMMA_FORMAT = "built in C11, 195 tests, 8.1 MB"
+PROFILE_WEEKLY_DISPATCH_PHRASE = "weekly dispatch from the engineering floor"
+PROFILE_GAME_DEV_TUNED_MODELS_CLAIM = "game-dev-tuned models"
 
 PROFILE_LOKI_BLOG_EXCLUDED_PATHS = ISSUE_FORM_PATHS + PROFILE_SDK_INSTALL_CONTRIBUTOR_PATHS + (
     "LICENSE",
@@ -1749,6 +1753,20 @@ def test_profile_refresh_tagline_markdown_stays_out_of_validation_suite_modules(
     """Bold hero tagline in test modules usually means profile README was pasted into the guard suite."""
     text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
     assert PROFILE_TAGLINE_MARKDOWN not in text
+
+
+@pytest.mark.parametrize("rel_path", PROFILE_VALIDATION_SUITE_SURFACES)
+def test_profile_loki_specs_comma_format_stays_out_of_validation_suite_modules(rel_path):
+    """Loki comma-spec run in tests/test_ci_workflow.py corrupts the collection-count backstop."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert PROFILE_LOKI_SPECS_COMMA_FORMAT not in text
+
+
+@pytest.mark.parametrize("rel_path", PROFILE_VALIDATION_SUITE_SURFACES)
+def test_profile_weekly_dispatch_phrase_stays_out_of_validation_suite_modules(rel_path):
+    """Newsletter dispatch copy in the CI workflow test module signals accidental Links paste."""
+    text = (REPO_ROOT / rel_path).read_text(encoding="utf-8")
+    assert PROFILE_WEEKLY_DISPATCH_PHRASE not in text
 
 
 @pytest.mark.parametrize("rel_path", PROFILE_VALIDATION_SUITE_SURFACES)
@@ -2307,6 +2325,92 @@ def test_profile_monster_gpt_link_markdown_limited_to_canonical_blocks_in_profil
     ), f"unexpected duplicate Monster-GPT link markdown in {PROFILE_REGRESSION_TEST_MODULE}"
 
 
+_COMMUNITY_HEALTH_LOKI_SPECS_COMMA_FORMAT_LITERAL_COUNT = 2
+_PROFILE_README_LOKI_SPECS_COMMA_FORMAT_LITERAL_COUNT = 0
+_PROFILE_REGRESSION_LOKI_SPECS_COMMA_FORMAT_LITERAL_COUNT = 3
+_COMMUNITY_HEALTH_WEEKLY_DISPATCH_PHRASE_LITERAL_COUNT = 2
+_PROFILE_README_WEEKLY_DISPATCH_PHRASE_LITERAL_COUNT = 4
+_PROFILE_REGRESSION_WEEKLY_DISPATCH_PHRASE_LITERAL_COUNT = 5
+_COMMUNITY_HEALTH_GAME_DEV_TUNED_MODELS_LITERAL_COUNT = 3
+_PROFILE_README_GAME_DEV_TUNED_MODELS_LITERAL_COUNT = 5
+_PROFILE_REGRESSION_GAME_DEV_TUNED_MODELS_LITERAL_COUNT = 2
+
+
+def test_profile_loki_specs_comma_format_limited_to_canonical_blocks_in_community_health_test_module():
+    """Loki spec ordering must stay pinned — individual C11/test/size guards miss comma-run reorder."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_LOKI_SPECS_COMMA_FORMAT)
+        == _COMMUNITY_HEALTH_LOKI_SPECS_COMMA_FORMAT_LITERAL_COUNT
+    ), f"unexpected duplicate Loki specs comma format in {COMMUNITY_HEALTH_TEST_MODULE}"
+
+
+def test_profile_loki_specs_comma_format_limited_to_canonical_blocks_in_profile_readme_test_module():
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_LOKI_SPECS_COMMA_FORMAT)
+        == _PROFILE_README_LOKI_SPECS_COMMA_FORMAT_LITERAL_COUNT
+    ), f"unexpected duplicate Loki specs comma format in {PROFILE_README_TEST_MODULE}"
+
+
+def test_profile_loki_specs_comma_format_limited_to_canonical_blocks_in_profile_regression_test_module():
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_LOKI_SPECS_COMMA_FORMAT)
+        == _PROFILE_REGRESSION_LOKI_SPECS_COMMA_FORMAT_LITERAL_COUNT
+    ), f"unexpected duplicate Loki specs comma format in {PROFILE_REGRESSION_TEST_MODULE}"
+
+
+def test_profile_weekly_dispatch_phrase_limited_to_canonical_blocks_in_community_health_test_module():
+    """Newsletter dispatch copy must stay pinned in outbound guards — extras weaken Links isolation."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_WEEKLY_DISPATCH_PHRASE)
+        == _COMMUNITY_HEALTH_WEEKLY_DISPATCH_PHRASE_LITERAL_COUNT
+    ), f"unexpected duplicate weekly-dispatch phrase in {COMMUNITY_HEALTH_TEST_MODULE}"
+
+
+def test_profile_weekly_dispatch_phrase_limited_to_canonical_blocks_in_profile_readme_test_module():
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_WEEKLY_DISPATCH_PHRASE)
+        == _PROFILE_README_WEEKLY_DISPATCH_PHRASE_LITERAL_COUNT
+    ), f"unexpected duplicate weekly-dispatch phrase in {PROFILE_README_TEST_MODULE}"
+
+
+def test_profile_weekly_dispatch_phrase_limited_to_canonical_blocks_in_profile_regression_test_module():
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_WEEKLY_DISPATCH_PHRASE)
+        == _PROFILE_REGRESSION_WEEKLY_DISPATCH_PHRASE_LITERAL_COUNT
+    ), f"unexpected duplicate weekly-dispatch phrase in {PROFILE_REGRESSION_TEST_MODULE}"
+
+
+def test_profile_game_dev_tuned_models_claim_limited_to_canonical_blocks_in_community_health_test_module():
+    """OpenAI API offering tagline must not duplicate outside marketing and offering tuples."""
+    text = (REPO_ROOT / COMMUNITY_HEALTH_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_GAME_DEV_TUNED_MODELS_CLAIM)
+        == _COMMUNITY_HEALTH_GAME_DEV_TUNED_MODELS_LITERAL_COUNT
+    ), f"unexpected duplicate game-dev-tuned claim in {COMMUNITY_HEALTH_TEST_MODULE}"
+
+
+def test_profile_game_dev_tuned_models_claim_limited_to_canonical_blocks_in_profile_readme_test_module():
+    text = (REPO_ROOT / PROFILE_README_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_GAME_DEV_TUNED_MODELS_CLAIM)
+        == _PROFILE_README_GAME_DEV_TUNED_MODELS_LITERAL_COUNT
+    ), f"unexpected duplicate game-dev-tuned claim in {PROFILE_README_TEST_MODULE}"
+
+
+def test_profile_game_dev_tuned_models_claim_limited_to_canonical_blocks_in_profile_regression_test_module():
+    text = (REPO_ROOT / PROFILE_REGRESSION_TEST_MODULE).read_text(encoding="utf-8")
+    assert (
+        text.count(PROFILE_GAME_DEV_TUNED_MODELS_CLAIM)
+        == _PROFILE_REGRESSION_GAME_DEV_TUNED_MODELS_LITERAL_COUNT
+    ), f"unexpected duplicate game-dev-tuned claim in {PROFILE_REGRESSION_TEST_MODULE}"
+
+
 CI_WORKFLOW_TEST_MODULE = "tests/test_ci_workflow.py"
 ISSUE_TEMPLATES_NODE_TEST_MODULE = "test/issue-templates.test.mjs"
 
@@ -2480,6 +2584,33 @@ def test_profile_loki_open_source_cli_claim_absent_from_ci_gate_test_modules(mod
     text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
     assert text.count(PROFILE_LOKI_OPEN_SOURCE_CLI_CLAIM) == 0, (
         f"unexpected Loki open-source CLI claim in {module_path}"
+    )
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_loki_specs_comma_format_absent_from_ci_gate_test_modules(module_path):
+    """Combined Loki spec run in CI gate modules evades per-field zero-count guards."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_LOKI_SPECS_COMMA_FORMAT) == 0, (
+        f"unexpected Loki specs comma format in {module_path}"
+    )
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_weekly_dispatch_phrase_absent_from_ci_gate_test_modules(module_path):
+    """Newsletter dispatch copy in CI gate modules signals Links paste without bracketed label guards."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_WEEKLY_DISPATCH_PHRASE) == 0, (
+        f"unexpected weekly-dispatch phrase in {module_path}"
+    )
+
+
+@pytest.mark.parametrize("module_path", CI_GATE_TEST_MODULE_PATHS)
+def test_profile_game_dev_tuned_models_claim_absent_from_ci_gate_test_modules(module_path):
+    """OpenAI API tagline in CI gate modules corrupts issue-form guards without failing collection."""
+    text = (REPO_ROOT / module_path).read_text(encoding="utf-8")
+    assert text.count(PROFILE_GAME_DEV_TUNED_MODELS_CLAIM) == 0, (
+        f"unexpected game-dev-tuned claim in {module_path}"
     )
 
 
