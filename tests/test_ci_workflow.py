@@ -213,9 +213,21 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1162
+EXPECTED_VALIDATION_TEST_COUNT = 1163
 
 EXPECTED_NODE_TEST_COUNT = 4
+
+
+def _parse_node_test_summary_count(output: str) -> int | None:
+    """Node --test reporter: '#' on older Node, U+2139 (ℹ) on Node 24+ runners."""
+    match = re.search(r"^[#ℹ] tests (\d+)", output, re.MULTILINE)
+    return int(match.group(1)) if match else None
+
+
+def test_parse_node_test_summary_count_accepts_hash_and_info_prefix():
+    assert _parse_node_test_summary_count("# tests 4\n") == 4
+    assert _parse_node_test_summary_count("ℹ tests 4\n") == 4
+    assert _parse_node_test_summary_count("no summary\n") is None
 
 
 def test_issue_forms_node_harness_reports_expected_test_count():
@@ -234,9 +246,9 @@ def test_issue_forms_node_harness_reports_expected_test_count():
         text=True,
         check=True,
     )
-    match = re.search(r"# tests (\d+)", result.stdout)
-    assert match, f"could not parse node --test summary: {result.stdout!r}"
-    assert int(match.group(1)) == EXPECTED_NODE_TEST_COUNT
+    count = _parse_node_test_summary_count(result.stdout)
+    assert count is not None, f"could not parse node --test summary: {result.stdout!r}"
+    assert count == EXPECTED_NODE_TEST_COUNT
 
 
 def test_validation_suite_collects_expected_test_count():
