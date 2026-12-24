@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import yaml
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW_PATH = REPO_ROOT / ".github" / "workflows" / "validate.yml"
@@ -213,7 +214,7 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1163
+EXPECTED_VALIDATION_TEST_COUNT = 1165
 
 EXPECTED_NODE_TEST_COUNT = 4
 
@@ -228,6 +229,26 @@ def test_parse_node_test_summary_count_accepts_hash_and_info_prefix():
     assert _parse_node_test_summary_count("# tests 4\n") == 4
     assert _parse_node_test_summary_count("ℹ tests 4\n") == 4
     assert _parse_node_test_summary_count("no summary\n") is None
+
+
+@pytest.mark.parametrize(
+    "summary_line",
+    ["# tests 4", "ℹ tests 4"],
+)
+def test_parse_node_test_summary_count_finds_summary_after_tap_output(summary_line: str):
+    """CI harness parses npm stdout, not isolated summary lines — TAP lines must not break the match."""
+    output = "\n".join(
+        (
+            "TAP version 13",
+            "# Subtest: issue form YAML files parse and match GitHub form structure",
+            "ok 1 - issue form YAML files parse and match GitHub form structure",
+            "1..2",
+            summary_line,
+            "# pass 4",
+            "# fail 0",
+        )
+    )
+    assert _parse_node_test_summary_count(output) == 4
 
 
 def test_issue_forms_node_harness_reports_expected_test_count():
