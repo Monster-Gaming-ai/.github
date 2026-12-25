@@ -214,7 +214,7 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1165
+EXPECTED_VALIDATION_TEST_COUNT = 1170
 
 EXPECTED_NODE_TEST_COUNT = 4
 
@@ -229,6 +229,25 @@ def test_parse_node_test_summary_count_accepts_hash_and_info_prefix():
     assert _parse_node_test_summary_count("# tests 4\n") == 4
     assert _parse_node_test_summary_count("ℹ tests 4\n") == 4
     assert _parse_node_test_summary_count("no summary\n") is None
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        "  # tests 4\n",
+        "\tℹ tests 4\n",
+        "# tests\n",
+        "# tests four\n",
+    ],
+)
+def test_parse_node_test_summary_count_rejects_malformed_summary_lines(output: str):
+    """Summary must be a line-start `# tests N` / `ℹ tests N` — partial or indented lines are ignored."""
+    assert _parse_node_test_summary_count(output) is None
+
+
+def test_parse_node_test_summary_count_uses_first_summary_line():
+    output = "# tests 9\n# tests 4\nℹ tests 7\n"
+    assert _parse_node_test_summary_count(output) == 9
 
 
 @pytest.mark.parametrize(
