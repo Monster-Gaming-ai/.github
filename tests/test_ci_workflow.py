@@ -214,7 +214,7 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1170
+EXPECTED_VALIDATION_TEST_COUNT = 1174
 
 EXPECTED_NODE_TEST_COUNT = 4
 
@@ -231,6 +231,17 @@ def test_parse_node_test_summary_count_accepts_hash_and_info_prefix():
     assert _parse_node_test_summary_count("no summary\n") is None
 
 
+def test_parse_node_test_summary_count_handles_crlf_stdout():
+    """npm/TAP output may use CRLF — MULTILINE anchors must still find the summary line."""
+    output = "TAP version 13\r\n# Subtest: x\r\nok 1 - x\r\n# tests 4\r\n# pass 4\r\n"
+    assert _parse_node_test_summary_count(output) == 4
+
+
+def test_parse_node_test_summary_count_rejects_ascii_i_prefix():
+    """Node 24+ uses U+2139 (ℹ), not a bare ASCII i — accepting the wrong glyph would hide reporter drift."""
+    assert _parse_node_test_summary_count("i tests 4\n") is None
+
+
 @pytest.mark.parametrize(
     "output",
     [
@@ -238,6 +249,8 @@ def test_parse_node_test_summary_count_accepts_hash_and_info_prefix():
         "\tℹ tests 4\n",
         "# tests\n",
         "# tests four\n",
+        "# pass 4\n",
+        "# fail 0\n",
     ],
 )
 def test_parse_node_test_summary_count_rejects_malformed_summary_lines(output: str):
