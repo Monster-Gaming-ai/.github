@@ -214,14 +214,14 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1174
+EXPECTED_VALIDATION_TEST_COUNT = 1177
 
 EXPECTED_NODE_TEST_COUNT = 4
 
 
 def _parse_node_test_summary_count(output: str) -> int | None:
     """Node --test reporter: '#' on older Node, U+2139 (ℹ) on Node 24+ runners."""
-    match = re.search(r"^[#ℹ] tests (\d+)", output, re.MULTILINE)
+    match = re.search(r"^(?:\ufeff)?[#ℹ] tests (\d+)", output, re.MULTILINE)
     return int(match.group(1)) if match else None
 
 
@@ -231,9 +231,25 @@ def test_parse_node_test_summary_count_accepts_hash_and_info_prefix():
     assert _parse_node_test_summary_count("no summary\n") is None
 
 
-def test_parse_node_test_summary_count_handles_crlf_stdout():
+@pytest.mark.parametrize(
+    "summary_line",
+    ["# tests 4", "ℹ tests 4"],
+)
+def test_parse_node_test_summary_count_handles_crlf_stdout(summary_line: str):
     """npm/TAP output may use CRLF — MULTILINE anchors must still find the summary line."""
-    output = "TAP version 13\r\n# Subtest: x\r\nok 1 - x\r\n# tests 4\r\n# pass 4\r\n"
+    output = f"TAP version 13\r\n# Subtest: x\r\nok 1 - x\r\n{summary_line}\r\n# pass 4\r\n"
+    assert _parse_node_test_summary_count(output) == 4
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        "\ufeff# tests 4\n",
+        "TAP version 13\n\ufeffℹ tests 4\n",
+    ],
+)
+def test_parse_node_test_summary_count_accepts_utf8_bom_before_summary_prefix(output: str):
+    """Windows tooling may emit a UTF-8 BOM before the summary line — ignore it, not TAP noise."""
     assert _parse_node_test_summary_count(output) == 4
 
 
