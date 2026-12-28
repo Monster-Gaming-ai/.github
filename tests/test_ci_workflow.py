@@ -214,20 +214,21 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1177
+EXPECTED_VALIDATION_TEST_COUNT = 1183
 
 EXPECTED_NODE_TEST_COUNT = 4
 
 
 def _parse_node_test_summary_count(output: str) -> int | None:
     """Node --test reporter: '#' on older Node, U+2139 (ℹ) on Node 24+ runners."""
-    match = re.search(r"^(?:\ufeff)?[#ℹ] tests (\d+)", output, re.MULTILINE)
+    match = re.search(r"^(?:\ufeff)?[#ℹ] tests (\d+)\s*$", output, re.MULTILINE)
     return int(match.group(1)) if match else None
 
 
 def test_parse_node_test_summary_count_accepts_hash_and_info_prefix():
     assert _parse_node_test_summary_count("# tests 4\n") == 4
     assert _parse_node_test_summary_count("ℹ tests 4\n") == 4
+    assert _parse_node_test_summary_count("# tests 0\n") == 0
     assert _parse_node_test_summary_count("no summary\n") is None
 
 
@@ -237,6 +238,16 @@ def test_parse_node_test_summary_count_accepts_hash_and_info_prefix():
 )
 def test_parse_node_test_summary_count_handles_crlf_stdout(summary_line: str):
     """npm/TAP output may use CRLF — MULTILINE anchors must still find the summary line."""
+    output = f"TAP version 13\r\n# Subtest: x\r\nok 1 - x\r\n{summary_line}\r\n# pass 4\r\n"
+    assert _parse_node_test_summary_count(output) == 4
+
+
+@pytest.mark.parametrize(
+    "summary_line",
+    ["\ufeff# tests 4", "\ufeffℹ tests 4"],
+)
+def test_parse_node_test_summary_count_handles_utf8_bom_on_crlf_summary_in_tap_stdout(summary_line: str):
+    """Windows npm may emit CRLF TAP with a BOM-prefixed summary — both must survive one parse."""
     output = f"TAP version 13\r\n# Subtest: x\r\nok 1 - x\r\n{summary_line}\r\n# pass 4\r\n"
     assert _parse_node_test_summary_count(output) == 4
 
@@ -261,10 +272,24 @@ def test_parse_node_test_summary_count_rejects_ascii_i_prefix():
 @pytest.mark.parametrize(
     "output",
     [
+        "# TESTS 4\n",
+        "ℹ TESTS 4\n",
+    ],
+)
+def test_parse_node_test_summary_count_rejects_uppercase_tests_label(output: str):
+    """Summary label is lowercase `tests` — TAP `# pass` noise must not satisfy a case-folded match."""
+    assert _parse_node_test_summary_count(output) is None
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
         "  # tests 4\n",
         "\tℹ tests 4\n",
         "# tests\n",
         "# tests four\n",
+        "# tests 4 extra\n",
+        "# tests 4.0\n",
         "# pass 4\n",
         "# fail 0\n",
     ],
