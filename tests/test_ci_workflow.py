@@ -214,7 +214,7 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1183
+EXPECTED_VALIDATION_TEST_COUNT = 1190
 
 EXPECTED_NODE_TEST_COUNT = 4
 
@@ -270,6 +270,30 @@ def test_parse_node_test_summary_count_rejects_ascii_i_prefix():
 
 
 @pytest.mark.parametrize(
+    "summary_line",
+    ["# tests 4   ", "ℹ tests 4\t"],
+)
+def test_parse_node_test_summary_count_accepts_trailing_whitespace_before_eol(summary_line: str):
+    """Node reporters may pad before EOL — \\s*$ must accept benign trailing space without swallowing TAP garbage."""
+    assert _parse_node_test_summary_count(f"{summary_line}\n") == 4
+
+
+@pytest.mark.parametrize(
+    "summary_line",
+    ["# tests 4   ", "ℹ tests 4\t"],
+)
+def test_parse_node_test_summary_count_accepts_trailing_whitespace_on_crlf_summary(summary_line: str):
+    output = f"TAP version 13\r\nok 1 - x\r\n{summary_line}\r\n# pass 4\r\n"
+    assert _parse_node_test_summary_count(output) == 4
+
+
+def test_parse_node_test_summary_count_finds_summary_after_utf8_bom_on_first_tap_line():
+    """npm on Windows may BOM-prefix the whole stdout — only the summary line may carry (?:\\ufeff)?."""
+    output = "\ufeffTAP version 13\nok 1 - x\n# tests 4\n"
+    assert _parse_node_test_summary_count(output) == 4
+
+
+@pytest.mark.parametrize(
     "output",
     [
         "# TESTS 4\n",
@@ -289,6 +313,8 @@ def test_parse_node_test_summary_count_rejects_uppercase_tests_label(output: str
         "# tests\n",
         "# tests four\n",
         "# tests 4 extra\n",
+        "# tests  4\n",
+        "# Tests 4\n",
         "# tests 4.0\n",
         "# pass 4\n",
         "# fail 0\n",
