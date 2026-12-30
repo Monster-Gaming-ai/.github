@@ -214,7 +214,7 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1190
+EXPECTED_VALIDATION_TEST_COUNT = 1197
 
 EXPECTED_NODE_TEST_COUNT = 4
 
@@ -348,6 +348,48 @@ def test_parse_node_test_summary_count_finds_summary_after_tap_output(summary_li
         )
     )
     assert _parse_node_test_summary_count(output) == 4
+
+
+@pytest.mark.parametrize(
+    "summary_line",
+    ["# tests 4", "ℹ tests 4"],
+)
+def test_parse_node_test_summary_count_accepts_summary_without_trailing_newline(summary_line: str):
+    """npm may not terminate stdout with a newline — the MULTILINE anchor must still match the last line."""
+    assert _parse_node_test_summary_count(summary_line) == 4
+
+
+@pytest.mark.parametrize(
+    "summary_line",
+    ["# tests 4", "ℹ tests 4"],
+)
+def test_parse_node_test_summary_count_finds_summary_in_tap_stdout_without_trailing_newline(summary_line: str):
+    """Full npm stdout buffers often omit the final newline — the first summary line must still parse."""
+    output = "\n".join(
+        (
+            "TAP version 13",
+            "# Subtest: issue form YAML files parse and match GitHub form structure",
+            "ok 1 - issue form YAML files parse and match GitHub form structure",
+            "1..2",
+            summary_line,
+            "# pass 4",
+            "# fail 0",
+        )
+    )
+    assert _parse_node_test_summary_count(output) == 4
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        "#\ufeff tests 4\n",
+        "ℹ\ufeff tests 4\n",
+        "TAP version 13\n#\ufeff tests 4\n",
+    ],
+)
+def test_parse_node_test_summary_count_rejects_utf8_bom_between_prefix_and_label(output: str):
+    """BOM must sit only before `#` / `ℹ` — mid-line BOM is TAP noise and must not yield a false pass count."""
+    assert _parse_node_test_summary_count(output) is None
 
 
 def test_issue_forms_node_harness_reports_expected_test_count():
