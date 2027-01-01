@@ -214,7 +214,7 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1203
+EXPECTED_VALIDATION_TEST_COUNT = 1215
 
 EXPECTED_NODE_TEST_COUNT = 4
 
@@ -235,6 +235,22 @@ def test_parse_node_test_summary_count_accepts_hash_and_info_prefix():
     assert _parse_node_test_summary_count("ℹ tests 4\n") == 4
     assert _parse_node_test_summary_count("# tests 0\n") == 0
     assert _parse_node_test_summary_count("no summary\n") is None
+
+
+def test_parse_node_test_summary_count_rejects_empty_stdout():
+    assert _parse_node_test_summary_count("") is None
+
+
+@pytest.mark.parametrize(
+    "output,expected",
+    [
+        ("# tests 42\n", 42),
+        ("ℹ tests 1203\n", 1203),
+    ],
+)
+def test_parse_node_test_summary_count_accepts_multi_digit_counts(output: str, expected: int):
+    """Counts use (0|[1-9]\\d*) — double-digit and suite-sized totals must still parse."""
+    assert _parse_node_test_summary_count(output) == expected
 
 
 @pytest.mark.parametrize(
@@ -299,6 +315,18 @@ def test_parse_node_test_summary_count_finds_summary_with_cr_only_line_endings_i
 
 @pytest.mark.parametrize(
     "summary_line",
+    ["# tests 4", "ℹ tests 4"],
+)
+def test_parse_node_test_summary_count_finds_summary_in_cr_only_tap_without_trailing_newline(
+    summary_line: str,
+):
+    """CR-only npm buffers may omit the final newline — normalization must still anchor the summary."""
+    output = f"TAP version 13\r# Subtest: x\r ok 1 - x\r{summary_line}\r# pass 4"
+    assert _parse_node_test_summary_count(output) == 4
+
+
+@pytest.mark.parametrize(
+    "summary_line",
     ["# tests 4   ", "ℹ tests 4\t"],
 )
 def test_parse_node_test_summary_count_accepts_trailing_whitespace_before_eol(summary_line: str):
@@ -349,6 +377,13 @@ def test_parse_node_test_summary_count_rejects_uppercase_tests_label(output: str
         "# tests 4.0\n",
         "# pass 4\n",
         "# fail 0\n",
+        "# tests\t4\n",
+        "# test 4\n",
+        "ℹ test 4\n",
+        "ℹ pass 4\n",
+        "ℹ suites 4\n",
+        "# suites 4\n",
+        "\ufeff# tests 04\n",
     ],
 )
 def test_parse_node_test_summary_count_rejects_malformed_summary_lines(output: str):
