@@ -214,14 +214,19 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1197
+EXPECTED_VALIDATION_TEST_COUNT = 1203
 
 EXPECTED_NODE_TEST_COUNT = 4
 
 
 def _parse_node_test_summary_count(output: str) -> int | None:
     """Node --test reporter: '#' on older Node, U+2139 (ℹ) on Node 24+ runners."""
-    match = re.search(r"^(?:\ufeff)?[#ℹ] tests (\d+)\s*$", output, re.MULTILINE)
+    normalized = output.replace("\r\n", "\n").replace("\r", "\n")
+    match = re.search(
+        r"^(?:\ufeff)?[#ℹ] tests (0|[1-9]\d*)\s*$",
+        normalized,
+        re.MULTILINE,
+    )
     return int(match.group(1)) if match else None
 
 
@@ -270,6 +275,29 @@ def test_parse_node_test_summary_count_rejects_ascii_i_prefix():
 
 
 @pytest.mark.parametrize(
+    "output",
+    [
+        "ℹ\ufe0f tests 4\n",
+    ],
+)
+def test_parse_node_test_summary_count_rejects_emoji_variation_selector_on_prefix(output: str):
+    """Node reporters emit U+2139 INFORMATION SOURCE alone — emoji presentation must not satisfy the harness."""
+    assert _parse_node_test_summary_count(output) is None
+
+
+@pytest.mark.parametrize(
+    "summary_line",
+    ["# tests 4", "ℹ tests 4"],
+)
+def test_parse_node_test_summary_count_finds_summary_with_cr_only_line_endings_in_tap_stdout(
+    summary_line: str,
+):
+    """Legacy CR-only stdout (no LF) must still expose a line-start summary for MULTILINE parsing."""
+    output = f"TAP version 13\r# Subtest: x\r ok 1 - x\r{summary_line}\r# pass 4\r"
+    assert _parse_node_test_summary_count(output) == 4
+
+
+@pytest.mark.parametrize(
     "summary_line",
     ["# tests 4   ", "ℹ tests 4\t"],
 )
@@ -315,6 +343,9 @@ def test_parse_node_test_summary_count_rejects_uppercase_tests_label(output: str
         "# tests 4 extra\n",
         "# tests  4\n",
         "# Tests 4\n",
+        "# tests 04\n",
+        "# tests 007\n",
+        "ℹ tests 04\n",
         "# tests 4.0\n",
         "# pass 4\n",
         "# fail 0\n",
