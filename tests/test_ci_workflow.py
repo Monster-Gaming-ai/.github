@@ -214,7 +214,7 @@ def test_validation_suite_includes_all_expected_test_modules():
     assert present == list(EXPECTED_TEST_MODULES)
 
 
-EXPECTED_VALIDATION_TEST_COUNT = 1215
+EXPECTED_VALIDATION_TEST_COUNT = 1216
 
 EXPECTED_NODE_TEST_COUNT = 4
 
@@ -394,6 +394,25 @@ def test_parse_node_test_summary_count_rejects_malformed_summary_lines(output: s
 def test_parse_node_test_summary_count_uses_first_summary_line():
     output = "# tests 9\n# tests 4\nℹ tests 7\n"
     assert _parse_node_test_summary_count(output) == 9
+
+
+def test_parse_node_test_summary_count_finds_info_summary_among_sibling_metric_lines():
+    """Node 24+ emits ℹ suites/pass/fail siblings — only the `ℹ tests N` line is the harness total."""
+    output = "\n".join(
+        (
+            "TAP version 13",
+            "ok 1 - issue form YAML files parse and match GitHub form structure",
+            "ℹ tests 4",
+            "ℹ suites 0",
+            "ℹ pass 4",
+            "ℹ fail 0",
+            "ℹ cancelled 0",
+            "ℹ skipped 0",
+            "ℹ todo 0",
+            "ℹ duration_ms 96.270205",
+        )
+    )
+    assert _parse_node_test_summary_count(output) == 4
 
 
 @pytest.mark.parametrize(
